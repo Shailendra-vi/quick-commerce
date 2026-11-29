@@ -1,78 +1,51 @@
-# How to Run Quick Commerce (Next.js Application)
+# Quick Commerce
 
-This guide provides step-by-step instructions on how to clone, install dependencies, and run the Quick Commerce Next.js application.
+A quick-commerce ordering and delivery tracking app. Customers place orders, delivery partners accept and deliver them, and both sides see status changes live over WebSockets. It also suggests products based on what a customer has bought before, using an LLM.
 
-## Prerequisites
-Make sure you have the following installed on your machine:
+## Features
 
-- [Node.js](https://nodejs.org/) (Recommended: 18 or later version)
-- [Git](https://git-scm.com/)
-- [VS Code](https://code.visualstudio.com/) or any other code editor
-- Refer .env.example to set up environment variables
+- **Two roles:** customers and delivery partners, each with their own screens
+- **Order lifecycle:** Pending → Accepted → Out for Delivery → Delivered
+- **Live updates:** a custom Node server runs Socket.IO next to Next.js, and each user joins their own room so status changes reach them instantly
+- **Order history** for customers
+- **Product recommendations** from past purchase categories, using Google Gemini or a local Ollama model (switch with one env variable)
+- **JWT auth** with access and refresh tokens, and bcrypt password hashing
 
-## Clone the Repository
-Open your terminal or command prompt and run:
+## Tech stack
 
-```sh
+Next.js (App Router, API routes) · TypeScript · MongoDB + Mongoose · Socket.IO · Material UI · JWT · Gemini / Ollama
+
+## Project structure
+
+```
+app/api/auth        register, login, refresh, me
+app/api/orders      create, list, pending, status updates, history
+app/api/products    product catalogue
+app/api/recommend   LLM-based recommendations
+components/         Customer and Delivery views
+lib/socket.js       Socket.IO server setup
+models/             User, Product, Order schemas
+server.js           custom server: Next.js + Socket.IO on one port
+```
+
+## Getting started
+
+Requirements: Node.js 18+ and a MongoDB database.
+
+```bash
 git clone https://github.com/Shailendra-vi/quick-commerce.git
-```
-
-Navigate into the project directory:
-
-```sh
 cd quick-commerce
-```
-
-## Install Dependencies
-Install all required dependencies using npm or yarn:
-
-```sh
 npm install
-# or
-yarn install
+cp .env.example .env.local   # then fill in the values
+npm run dev                  # http://localhost:3000
 ```
 
-## Environment Setup
-Create a `.env.local` file in the root directory and configure necessary environment variables. Refer to `.env.example` if available.
+| Variable | What it's for |
+|---|---|
+| `MONGODB_URI` | MongoDB connection string |
+| `JWT_SECRET`, `REFRESH_SECRET` | signing access and refresh tokens |
+| `MODEL` | `gemini` or `ollama` |
+| `GEMINI_API_KEY` | needed when `MODEL=gemini` |
+| `OLLAMA_MODEL` | e.g. `deepseek-r1:latest`, when `MODEL=ollama` |
 
-## Run the Development Server
-Start the application in development mode:
-
-```sh
-npm run dev
-# or
-yarn dev
-```
-
-The app should now be running on `http://localhost:3000`
-
-## Build and Start the Production Server
-To build and start the production server:
-
-```sh
-npm run build
-npm start
-# or
-yarn build
-yarn start
-```
-
-## Authentication (SignUp)
-1. Open `http://localhost:3000/signup`
-2. Enter the required details and submit.
-
-## Authentication (SignIn)
-1. Open `http://localhost:3000/signin`
-2. Enter the required details and submit.
-
-
-
-## Configure AI Model
-Configure .env.local using .env.example as a reference for setting up the AI model.
-- If using Gemini, set the Gemini API key in the .env file.
-- If using Ollama, ensure Ollama is installed and download the required model. Then, configure the Ollama model in the .env file.
-
-### Note: Before using Ollama, install it on your system and ensure the required model is downloaded.
-
-## Check it out [Quick Commerce](https://salmon-pebble-0abc82500.4.azurestaticapps.net/)
-
+Sign up at `/signup` as a customer or a delivery partner, then sign in at `/signin`.
